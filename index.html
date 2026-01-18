@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF2Anki AI - AI Summarizer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+    <div class="background-pattern"></div>
+    <div class="container">
+        <header>
+            <div class="header-icon">🤖</div>
+            <h1>PDF2Anki AI</h1>
+            <p class="subtitle">Transform your PDFs into powerful study materials with AI-powered summaries and flashcards</p>
+        </header>
+
+        <main>
+            <form id="upload-form">
+                <div class="section card">
+                    <div class="section-header">
+                        <span class="section-icon">📄</span>
+                        <h2>Upload Options</h2>
+                    </div>
+                    <div class="radio-group">
+                        <label class="radio-label option-card">
+                            <input type="radio" name="input-type" value="files" checked>
+                            <span class="radio-custom"></span>
+                            <div class="option-content">
+                                <span class="option-title">Process Selected Files</span>
+                                <span class="option-desc">Choose specific PDF files to process</span>
+                            </div>
+                        </label>
+                        <label class="radio-label option-card">
+                            <input type="radio" name="input-type" value="folder">
+                            <span class="radio-custom"></span>
+                            <div class="option-content">
+                                <span class="option-title">Process Entire Folders</span>
+                                <span class="option-desc">Process all PDFs in a folder</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section card" id="file-section">
+                    <div class="section-header">
+                        <span class="section-icon">📎</span>
+                        <h2>Select Files</h2>
+                    </div>
+                    <div class="file-upload-area">
+                        <input type="file" id="file-input" multiple accept=".pdf" />
+                        <label for="file-input" class="file-upload-label">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <span class="upload-text">Click to select PDF files</span>
+                            <span class="upload-hint">or drag and drop files here</span>
+                        </label>
+                    </div>
+                    <div id="file-list" class="file-list"></div>
+                </div>
+
+                <div class="section card" id="folder-section" style="display: none;">
+                    <div class="section-header">
+                        <span class="section-icon">📁</span>
+                        <h2>Select Folder</h2>
+                    </div>
+                    <div class="file-upload-area">
+                        <input type="file" id="folder-input" webkitdirectory directory multiple />
+                        <label for="folder-input" class="file-upload-label">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                            <span class="upload-text">Click to select a folder</span>
+                            <span class="upload-hint">or drag and drop a folder here</span>
+                        </label>
+                    </div>
+                    <div id="folder-list" class="file-list"></div>
+                </div>
+
+                <div class="section card">
+                    <div class="section-header">
+                        <span class="section-icon">⚙️</span>
+                        <h2>Processing Options</h2>
+                    </div>
+                    <div class="checkbox-group">
+                        <label class="checkbox-label option-card">
+                            <input type="checkbox" id="summary-checkbox" checked>
+                            <span class="checkbox-custom"></span>
+                            <div class="option-content">
+                                <span class="option-title">Generate Summary</span>
+                                <span class="option-desc">AI-powered concise summaries</span>
+                            </div>
+                        </label>
+                        <label class="checkbox-label option-card">
+                            <input type="checkbox" id="flashcard-checkbox" checked>
+                            <span class="checkbox-custom"></span>
+                            <div class="option-content">
+                                <span class="option-title">Generate Flash Cards</span>
+                                <span class="option-desc">Anki-compatible flashcards</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="section card">
+                    <div class="section-header">
+                        <span class="section-icon">✏️</span>
+                        <h2>Custom Instructions (Optional)</h2>
+                    </div>
+                    <textarea id="notes-input" placeholder="Add specific instructions for the AI...&#10;&#10;Examples:&#10;- Focus on key concepts&#10;- Include examples&#10;- Make flashcards more detailed"></textarea>
+                </div>
+
+                <button type="submit" id="start-button" class="btn-primary">
+                    <span class="btn-icon">🚀</span>
+                    <span>Start Processing</span>
+                </button>
+            </form>
+
+            <div id="progress-section" class="progress-section card" style="display: none;">
+                <div class="progress-icon">⏳</div>
+                <h2>Processing Your Files</h2>
+                <div class="progress-bar-wrapper">
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                    </div>
+                    <span id="progress-percent" class="progress-percent">0%</span>
+                </div>
+                <p id="progress-text" class="progress-text"></p>
+            </div>
+
+            <div id="results-section" class="results-section card" style="display: none;">
+                <div class="results-header">
+                    <div>
+                        <span class="section-icon">✨</span>
+                        <h2>Your Results</h2>
+                    </div>
+                    <button id="download-all" class="btn-secondary">
+                        <span>📥</span>
+                        <span>Download All</span>
+                    </button>
+                </div>
+                <div id="results-content"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

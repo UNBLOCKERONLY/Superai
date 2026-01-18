@@ -1,0 +1,9 @@
+{
+  "name": "pdf2anki-functions",
+  "version": "1.0.0",
+  "description": "Netlify serverless functions for PDF2Anki AI",
+  "main": "process-pdf.js",
+  "dependencies": {
+    "openai": "^4.0.0"
+  }
+}
